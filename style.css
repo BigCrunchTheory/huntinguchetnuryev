@@ -45,6 +45,19 @@ h2 {
     line-height: 1.6;
     padding-top: 10px;
 }
+
+.list-item { display:flex; justify-content:space-between; align-items:center; }
+.left{flex:1}
+.right{color:#666; margin-left:8px}
+.detail-card .field-row{display:flex; padding:6px 0}
+.detail-card .label{width:120px; color:#555}
+.detail-card .value{flex:1}
+.actions{margin-top:12px}
+.editor, .chooser{position:fixed; left:50%; top:50%; transform:translate(-50%,-50%); background:#fff; padding:14px; box-shadow:0 8px 30px rgba(0,0,0,0.2); border-radius:6px; z-index:50}
+.editor input{width:260px}
+.chooser .chooser-list{max-height:240px; overflow:auto}
+.link{display:flex; justify-content:space-between; align-items:center; padding:4px 0}
+.unlink{background:transparent; border:none; color:#c00}
 @media (max-width: 768px) {
     .container {
         flex-direction: column;
