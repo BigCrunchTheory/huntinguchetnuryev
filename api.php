@@ -75,7 +75,41 @@ if ($action === 'save') {
         if (!$found) { $data[$entity][] = $item; }
     }
 
-    if (!writeData($dataFile, $data)) {
+        // Синхронизация обратных связей: при сохранении сделки обновляем у контактов поле "deals",
+        // при сохранении контакта обновляем у сделок поле "contacts".
+        if ($entity === 'deals') {
+            $dealId = intval($item['id']);
+            $dealContacts = array_map('intval', $item['contacts'] ?? []);
+            foreach ($data['contacts'] as &$c) {
+                $cId = intval($c['id'] ?? 0);
+                $cDeals = array_map('intval', $c['deals'] ?? []);
+                if (in_array($cId, $dealContacts, true)) {
+                    // добавить связь, если её нет
+                    if (!in_array($dealId, $cDeals, true)) $cDeals[] = $dealId;
+                } else {
+                    // удалить связь, если она есть
+                    $cDeals = array_values(array_filter($cDeals, function($v) use ($dealId){ return intval($v) !== $dealId; }));
+                }
+                $c['deals'] = array_values(array_unique($cDeals));
+            }
+            unset($c);
+        } elseif ($entity === 'contacts') {
+            $contactId = intval($item['id']);
+            $contactDeals = array_map('intval', $item['deals'] ?? []);
+            foreach ($data['deals'] as &$d) {
+                $dId = intval($d['id'] ?? 0);
+                $dContacts = array_map('intval', $d['contacts'] ?? []);
+                if (in_array($dId, $contactDeals, true)) {
+                    if (!in_array($contactId, $dContacts, true)) $dContacts[] = $contactId;
+                } else {
+                    $dContacts = array_values(array_filter($dContacts, function($v) use ($contactId){ return intval($v) !== $contactId; }));
+                }
+                $d['contacts'] = array_values(array_unique($dContacts));
+            }
+            unset($d);
+        }
+
+        if (!writeData($dataFile, $data)) {
         echo json_encode(['error'=>'Не удалось сохранить файл']); exit;
     }
     echo json_encode(['ok'=>true,'item'=>$item]);
